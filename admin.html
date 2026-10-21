@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portfolio Admin | Tanvi Khandre</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <section id="login-panel" class="login-screen">
+    <form id="login-form" class="login-card">
+      <a class="login-brand" href="/">TK<span>.</span></a>
+      <p class="eyebrow">PORTFOLIO CONTENT STUDIO</p>
+      <h1>Welcome back</h1>
+      <p class="login-description">Sign in to manage your portfolio website.</p>
+      <label for="password">Admin password</label>
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button type="submit" class="button primary">Sign in</button>
+      <p id="login-status" class="status-message" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <main id="editor-panel" class="studio" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="/">TK<span>.</span><small>CONTENT STUDIO</small></a>
+      <p class="nav-caption">WORKSPACE</p>
+      <nav id="section-navigation" aria-label="Website content sections"></nav>
+      <div class="sidebar-bottom">
+        <a class="sidebar-link" href="/" target="_blank" rel="noopener noreferrer">↗ <span>View portfolio</span></a>
+        <button id="logout-button" class="sidebar-link" type="button">⇥ <span>Sign out</span></button>
+      </div>
+    </aside>
+
+    <section class="studio-main">
+      <header class="topbar">
+        <p id="save-status" class="save-status" role="status" aria-live="polite">All changes saved</p>
+        <a class="button secondary preview-button" href="/" target="_blank" rel="noopener noreferrer">◉ &nbsp; Preview site</a>
+      </header>
+      <div id="section-content" class="section-content"></div>
+      <footer class="studio-footer">
+        <span id="updated-at"></span>
+        <span>Changes are saved directly to your portfolio.</span>
+      </footer>
+    </section>
+  </main>
+
+  <dialog id="entry-dialog" class="entry-dialog">
+    <form id="entry-form" method="dialog">
+      <div class="dialog-heading">
+        <div>
+          <p class="eyebrow">CONTENT ITEM</p>
+          <h2 id="dialog-title">Edit item</h2>
+        </div>
+        <button class="icon-button" type="button" data-close-dialog aria-label="Close">×</button>
+      </div>
+      <div id="dialog-fields" class="form-grid"></div>
+      <div class="dialog-actions">
+        <button class="button secondary" type="button" data-close-dialog>Cancel</button>
+        <button class="button primary" type="submit">Save changes</button>
+      </div>
+    </form>
+  </dialog>
+  <script src="js/admin.js" defer></script>
+</body>
+</html>

@@ -109,6 +109,12 @@ h1, h2, h3, h4, h5, h6 {
     color: white;
 }
 
+.project-links a[hidden],
+.cert-buttons a[hidden],
+.social-links-hero a[hidden] {
+    display: none;
+}
+
 /* Resume button style (purple) */
 .btn-resume {
     display: inline-block;
@@ -504,6 +510,12 @@ h1, h2, h3, h4, h5, h6 {
     background: rgba(255,255,255,0.03);
     border-radius: 10px;
     transition: transform 360ms ease, background 360ms ease, color 360ms ease;
+}
+
+.skill-card .skill-icon img {
+    width: 44px;
+    height: 44px;
+    object-fit: contain;
 }
 
 .skill-card .skill-name {
