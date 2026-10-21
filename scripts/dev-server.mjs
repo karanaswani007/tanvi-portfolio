@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import adminHandler from "../api/admin.js";
 import contentHandler from "../api/content.js";
 import uploadHandler from "../api/upload.js";
+import imageHandler from "../api/image.js";
 
 const projectRoot = resolve(fileURLToPath(new URL("../", import.meta.url)));
 if (existsSync(resolve(projectRoot, ".env"))) {
@@ -45,6 +46,11 @@ function createApiResponse(response) {
       });
       response.end(JSON.stringify(body));
       return this;
+    },
+    end(body) {
+      response.statusCode = this.statusCode || 200;
+      response.end(body);
+      return this;
     }
   };
 }
@@ -72,7 +78,7 @@ async function parseBody(request, maxBytes) {
 
 const server = createServer(async (request, response) => {
   const url = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
-  if (url.pathname === "/api/content" || url.pathname === "/api/admin" || url.pathname === "/api/upload") {
+  if (url.pathname === "/api/content" || url.pathname === "/api/admin" || url.pathname === "/api/upload" || url.pathname === "/api/image") {
     try {
       if (request.method !== "GET" && request.method !== "HEAD") {
         request.body = await parseBody(request, url.pathname === "/api/upload" ? 4.5 * 1024 * 1024 : 200000);
@@ -83,7 +89,9 @@ const server = createServer(async (request, response) => {
         ? contentHandler
         : url.pathname === "/api/upload"
           ? uploadHandler
-          : adminHandler;
+          : url.pathname === "/api/image"
+            ? imageHandler
+            : adminHandler;
       await endpoint(request, createApiResponse(response));
     } catch (error) {
       console.error("Local API request failed:", error);

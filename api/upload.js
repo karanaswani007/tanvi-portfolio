@@ -1,8 +1,4 @@
 import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
-import { resolve } from "node:path";
-import { fileURLToPath } from "node:url";
-import { put } from "@vercel/blob";
 import { getPortfolioSql } from "../lib/portfolio-database.js";
 
 const maxImageBytes = 3 * 1024 * 1024;
@@ -90,45 +86,22 @@ export default async function handler(request, response) {
     return response.status(401).json({ error: "Please log in to upload images." });
   }
 
-  const { fileName, contentType, data } = request.body || {};
-  const extension = imageTypes.get(contentType);
+  const { contentType, data } = request.body || {};
   const imageBuffer = decodeImage(data);
-  if (!extension || !imageBuffer || !matchesImageSignature(imageBuffer, contentType)) {
+  if (!imageTypes.has(contentType) || !imageBuffer || !matchesImageSignature(imageBuffer, contentType)) {
     return response.status(400).json({ error: "Choose a valid JPG, PNG, or WebP image up to 3 MB." });
   }
 
   try {
-    if (process.env.BLOB_READ_WRITE_TOKEN) {
-      await getPortfolioSql();
-      const safeBaseName = typeof fileName === "string"
-        ? fileName.normalize("NFKD").replace(/[^a-zA-Z0-9_-]/g, "-").replace(/-+/g, "-").slice(0, 60)
-        : "portfolio-image";
-      const blob = await put(`portfolio/${randomUUID()}-${safeBaseName || "image"}${extension}`, imageBuffer, {
-        access: "public",
-        addRandomSuffix: false,
-        contentType,
-        token: process.env.BLOB_READ_WRITE_TOKEN
-      });
-      return response.status(200).json({ url: blob.url, storage: "vercel-blob" });
-    }
-
-    if (process.env.VERCEL) {
-      return response.status(503).json({
-        error: "Vercel Blob is not configured. Add BLOB_READ_WRITE_TOKEN to Vercel environment variables to upload images."
-      });
-    }
-
-    const projectRoot = fileURLToPath(new URL("../", import.meta.url));
-    const uploadDirectory = resolve(projectRoot, "assets", "uploads");
-    await mkdir(uploadDirectory, { recursive: true });
-    const safeBaseName = typeof fileName === "string"
-      ? fileName.normalize("NFKD").replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]/g, "-").replace(/-+/g, "-").slice(0, 60)
-      : "portfolio-image";
-    const savedName = `${Date.now()}-${randomUUID()}-${safeBaseName || "image"}${extension}`;
-    await writeFile(resolve(uploadDirectory, savedName), imageBuffer, { flag: "wx" });
-    return response.status(200).json({ url: `/assets/uploads/${savedName}`, storage: "local" });
+    const sql = await getPortfolioSql();
+    const imageId = randomUUID();
+    await sql`
+      INSERT INTO portfolio_images (id, content_type, image_data)
+      VALUES (${imageId}::uuid, ${contentType}, decode(${imageBuffer.toString("base64")}, 'base64'))
+    `;
+    return response.status(200).json({ url: `/api/image?id=${imageId}`, storage: "neon" });
   } catch (error) {
     console.error("Image upload failed:", error);
-    return response.status(500).json({ error: "Image upload failed. Check the server logs and storage configuration." });
+    return response.status(500).json({ error: "Image could not be saved to Neon. Check the server logs and database connection." });
   }
 }
