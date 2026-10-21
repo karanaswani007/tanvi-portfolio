@@ -202,23 +202,25 @@ function createField(field, value, prefix = "field") {
     const control = createElement("div", "image-control");
     const input = document.createElement("input");
     input.id = inputId;
-    input.type = "url";
+    input.type = "hidden";
     input.dataset.key = field.key;
     input.value = value || "";
-    input.placeholder = "Paste an image URL or upload a file";
     const picker = document.createElement("input");
     picker.type = "file";
     picker.accept = "image/jpeg,image/png,image/webp";
     picker.hidden = true;
-    const uploadButton = createElement("button", "upload-button", "↑  Upload image");
+    const uploadButton = createElement("button", "upload-button", "↑  Choose image from computer");
     uploadButton.type = "button";
     uploadButton.addEventListener("click", () => picker.click());
     picker.addEventListener("change", () => uploadImage(picker, input, uploadButton, preview));
     control.append(input, uploadButton, picker);
     const preview = createElement("div", "image-preview");
     renderImagePreview(preview, input.value);
-    input.addEventListener("input", () => renderImagePreview(preview, input.value));
-    wrapper.append(control, preview);
+    wrapper.append(
+      control,
+      createElement("p", "field-help", "Upload a JPG, PNG, or WebP image up to 3 MB from your computer."),
+      preview
+    );
   } else {
     const isMultiline = ["textarea", "lines", "paragraphs"].includes(field.type);
     const input = document.createElement(isMultiline ? "textarea" : "input");
@@ -247,11 +249,11 @@ function renderImagePreview(preview, url) {
     image.src = url;
     image.alt = "Selected image preview";
     image.onerror = () => {
-      preview.replaceChildren(createElement("span", "", "Image preview unavailable. Check the URL or upload another image."));
+      preview.replaceChildren(createElement("span", "", "Image preview unavailable. Upload another image."));
     };
     preview.append(image, createElement("span", "", "Image preview"));
   } else {
-    preview.append(createElement("span", "", "No image selected. Paste a URL or upload an image from your computer."));
+    preview.append(createElement("span", "", "No image selected. Choose an image from your computer to upload."));
   }
 }
 
@@ -274,7 +276,7 @@ function fileToBase64(file) {
   });
 }
 
-async function uploadImage(fileInput, urlInput, button, preview) {
+async function uploadImage(fileInput, valueInput, button, preview) {
   const file = fileInput.files?.[0];
   if (!file) return;
   if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
@@ -300,15 +302,14 @@ async function uploadImage(fileInput, urlInput, button, preview) {
         data: await fileToBase64(file)
       })
     });
-    urlInput.value = result.url;
-    urlInput.dispatchEvent(new Event("input", { bubbles: true }));
+    valueInput.value = result.url;
     renderImagePreview(preview, result.url);
     showStatus("Image uploaded. Save the content form to publish it.", "success");
   } catch (error) {
     showStatus(error.message, "error");
   } finally {
     button.disabled = false;
-    button.textContent = "↑  Upload image";
+    button.textContent = "↑  Choose image from computer";
     fileInput.value = "";
   }
 }

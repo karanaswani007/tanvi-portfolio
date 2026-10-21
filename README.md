@@ -10,7 +10,7 @@ Visit `/admin` and sign in with `ADMIN_PASSWORD` to manage the portfolio content
 - Skills and Font Awesome icon classes
 - Education, projects, experience, and certifications
 
-The admin uses regular text fields and visual add/edit/delete cards, not a JSON editor. Drag collection cards by the handle to reorder them; the updated order is saved and reflected on the portfolio. Reordering is also available with the handle's up/down arrow keys. Add images by choosing a JPG, PNG, or WebP file up to 3 MB from your computer or by pasting an image URL. Uploaded image bytes and portfolio content are stored in Neon PostgreSQL.
+The admin uses regular text fields and visual add/edit/delete cards, not a JSON editor. Drag collection cards by the handle to reorder them; the updated order is saved and reflected on the portfolio. Reordering is also available with the handle's up/down arrow keys. Add images using the computer file picker; JPG, PNG, and WebP files up to 3 MB are supported. Uploaded image bytes and portfolio content are stored in Neon PostgreSQL.
 
 ## Local setup
 

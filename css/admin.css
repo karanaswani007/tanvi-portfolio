@@ -76,9 +76,9 @@ input:focus, textarea:focus, select:focus { border-color: #a45dcc; box-shadow: 0
 .field { display: grid; min-width: 0; align-content: start; gap: 8px; }
 .field.full { grid-column: 1 / -1; }
 .field-help { margin: -2px 0 0; color: #8995a8; font-size: 11px; }
-.image-control { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.image-control { display: flex; align-items: center; gap: 8px; }
 .image-control input[type="file"] { display: none; }
-.upload-button { min-height: 44px; padding: 9px 13px; border: 1px solid var(--border); border-radius: 9px; color: #455873; background: #fff; cursor: pointer; font-size: 13px; font-weight: 700; white-space: nowrap; }
+.upload-button { min-height: 44px; padding: 9px 13px; border: 1px solid var(--border); border-radius: 9px; color: #455873; background: #fff; cursor: pointer; font-size: 13px; font-weight: 700; }
 .image-preview { display: flex; min-height: 96px; align-items: center; gap: 14px; margin-top: 8px; padding: 10px; border: 1px dashed #d6ddea; border-radius: 9px; color: var(--muted); font-size: 12px; }
 .image-preview img { width: auto; max-width: 200px; height: 85px; border-radius: 7px; object-fit: contain; }
 .form-actions { display: flex; justify-content: flex-end; margin-top: 20px; }
